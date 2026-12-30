@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GTA: Victoria Harbour — 維港風雲</title>
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <!-- 使用 Import Map 引入 Three.js CDN，確保零本地依賴即可運行 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D 遊戲畫布容器 -->
+  <div id="game-container"></div>
+
+  <!-- 港式 GTA 6 風格 HUD 介面 -->
+  <div id="hud">
+    <!-- 左上角：主角狀態、天氣快捷鍵與操作提示 -->
+    <div id="top-left-panel">
+      <div class="protagonist-card">
+        <div class="protagonist-badge" id="protagonist-avatar">傑</div>
+        <div class="protagonist-info">
+          <div class="protagonist-name" id="protagonist-name">阿傑 (Ah Kit)</div>
+          <div class="protagonist-loc" id="protagonist-zone">旺角彌敦道</div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar" id="hp-bar" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="weather-controls">
+        <button class="hud-btn active" data-weather="night" title="按 1">1 維港夜景</button>
+        <button class="hud-btn" data-weather="dusk" title="按 2">2 晴朗黃昏</button>
+        <button class="hud-btn" data-weather="typhoon" title="按 3">3 八號風球</button>
+        <button class="hud-btn" id="btn-camera" title="按 V">V 視角切換</button>
+      </div>
+    </div>
+
+    <!-- 右上角：通緝星數、特徵識別線索、雙軌金錢 (隨身現金 vs 銀行存款) -->
+    <div id="top-right-panel">
+      <div class="wanted-stars" id="wanted-stars">
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+      </div>
+
+      <!-- GTA 6 特徵識別線索 -->
+      <div class="clues-row" id="clues-row">
+        <div class="clue-pill" id="clue-face" title="警察已鎖定你的面容">面容</div>
+        <div class="clue-pill" id="clue-outfit" title="進入時裝店或後巷換衫可清除">服裝</div>
+        <div class="clue-pill" id="clue-vehicle" title="更換另一輛載具可清除">車牌/車型</div>
+      </div>
+
+      <!-- 雙軌金錢系統 -->
+      <div class="money-panel">
+        <div class="money-row cash">
+          <span class="label">隨身現金 CASH</span>
+          <span class="amount" id="cash-amount">$HKD 2,500</span>
+        </div>
+        <div class="money-row bank">
+          <span class="label">銀行存款 BANK</span>
+          <span class="amount" id="bank-amount">$HKD 15,000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 中上方：目擊者舉報進度條 (Witness & Heat System) -->
+    <div id="witness-container" class="hidden">
+      <div class="witness-label">⚠ 目擊者正在報警 (999)... <span id="witness-crime">搶劫載具</span></div>
+      <div class="witness-bar-bg">
+        <div class="witness-bar-fill" id="witness-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- 左下角：圓形雷達小地圖 -->
+    <div id="minimap-wrapper">
+      <canvas id="minimap-canvas" width="210" height="210"></canvas>
+      <div class="minimap-ring"></div>
+      <div class="minimap-legend">
+        <span class="dot atm"></span>ATM
+        <span class="dot gas"></span>油站
+        <span class="dot shop"></span>便利店/換衫
+      </div>
+    </div>
+
+    <!-- 右下角：載具儀表板 (時速、油量、損毀度) -->
+    <div id="vehicle-hud" class="hidden">
+      <div class="veh-name" id="veh-name">市區紅色的士</div>
+      <div class="veh-speed"><span id="veh-speed-val">0</span> <small>KM/H</small></div>
+      <div class="veh-meters">
+        <div class="meter-row">
+          <span>油量 FUEL</span>
+          <div class="meter-bg"><div class="meter-fill fuel" id="fuel-bar"></div></div>
+        </div>
+        <div class="meter-row">
+          <span>車身 DMG</span>
+          <div class="meter-bg"><div class="meter-fill health" id="veh-hp-bar"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 畫面底部：互動提示與港產警匪片風格字幕框 -->
+    <div id="bottom-center">
+      <div id="interaction-prompt" class="hidden">按 [E] 互動</div>
+      <div id="subtitle-box" class="hidden"></div>
+    </div>
+
+    <!-- 螢幕右側精簡操作指南 -->
+    <div id="controls-help">
+      <div><b>WASD / 方向鍵</b> 移動 / 駕駛</div>
+      <div><b>Space</b> 手煞車 / 跳躍</div>
+      <div><b>F</b> 上落車 / 搶車</div>
+      <div><b>E</b> 互動 (搶劫 / ATM / 換衫 / 入油)</div>
+      <div><b>Tab</b> 切換雙主角 (阿傑 ⇄ Chloe)</div>
+      <div><b>V</b> 第三人稱 / 俯視角切換</div>
+      <div><b>1 / 2 / 3</b> 夜景 / 黃昏 / 八號風球</div>
+    </div>
+
+    <!-- 被捕 / 重傷 全螢幕提示 -->
+    <div id="status-overlay" class="hidden">
+      <div class="overlay-title" id="overlay-title">BUSTED 已被拘捕</div>
+      <div class="overlay-desc" id="overlay-desc">隨身現金已被警方沒收，銀行存款安全保留。</div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

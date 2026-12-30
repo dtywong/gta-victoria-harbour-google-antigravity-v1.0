@@ -1,0 +1,460 @@
+/* =========================================================
+   《GTA: Victoria Harbour》港式霓虹 × GTA 6 風格 HUD 樣式
+   ========================================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #060913;
+  font-family: "Noto Sans TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
+  color: #f3f6ff;
+}
+
+#game-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* 左上角：雙主角卡片與天氣切換 */
+#top-left-panel {
+  position: absolute;
+  top: 18px;
+  left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.protagonist-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(10, 14, 26, 0.78);
+  border: 1px solid rgba(0, 229, 255, 0.45);
+  border-radius: 10px;
+  padding: 10px 14px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.15);
+}
+
+.protagonist-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff2e93, #00e5ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 18px;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+
+.protagonist-name {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.protagonist-loc {
+  font-size: 12px;
+  color: #7ee8fa;
+  margin-top: 2px;
+}
+
+.hp-bar-wrap {
+  width: 140px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+
+.hp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #00e676, #69f0ae);
+  transition: width 0.2s ease;
+}
+
+.weather-controls {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hud-btn {
+  background: rgba(12, 16, 30, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #dbe6ff;
+  font-size: 11px;
+  padding: 5px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hud-btn:hover {
+  border-color: #00e5ff;
+  color: #fff;
+}
+
+.hud-btn.active {
+  background: rgba(0, 229, 255, 0.22);
+  border-color: #00e5ff;
+  color: #00e5ff;
+  font-weight: 700;
+}
+
+/* 右上角：通緝星數、特徵線索、金錢 */
+#top-right-panel {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wanted-stars {
+  display: flex;
+  gap: 5px;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.wanted-stars .star {
+  color: rgba(255, 255, 255, 0.18);
+  text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  transition: color 0.15s;
+}
+
+.wanted-stars .star.active {
+  color: #ffea00;
+  text-shadow: 0 0 10px rgba(255, 234, 0, 0.85);
+}
+
+.wanted-stars.flashing .star.active {
+  animation: sirenStar 0.45s infinite alternate;
+}
+
+@keyframes sirenStar {
+  0% { color: #ff2a55; text-shadow: 0 0 12px #ff2a55; }
+  100% { color: #00b0ff; text-shadow: 0 0 12px #00b0ff; }
+}
+
+.clues-row {
+  display: flex;
+  gap: 6px;
+}
+
+.clue-pill {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(15, 20, 35, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.clue-pill.locked {
+  background: rgba(255, 42, 85, 0.25);
+  border-color: #ff2a55;
+  color: #ff859d;
+  font-weight: 700;
+  box-shadow: 0 0 8px rgba(255, 42, 85, 0.35);
+}
+
+.money-panel {
+  background: rgba(10, 14, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 8px 14px;
+  min-width: 210px;
+  backdrop-filter: blur(6px);
+}
+
+.money-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.money-row + .money-row {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.money-row .label {
+  font-size: 10px;
+  color: #9ab0d9;
+}
+
+.money-row.cash .amount {
+  color: #69f0ae;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.money-row.bank .amount {
+  color: #40c4ff;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* 中上方：目擊者舉報進度條 */
+#witness-container {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 320px;
+  background: rgba(15, 10, 20, 0.85);
+  border: 1px solid #ff9100;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 0 18px rgba(255, 145, 0, 0.3);
+}
+
+.witness-label {
+  font-size: 12px;
+  color: #ffd180;
+  margin-bottom: 5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.witness-bar-bg {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.witness-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #ff9100, #ff1744);
+  transition: width 0.08s linear;
+}
+
+/* 左下角：圓形雷達小地圖 */
+#minimap-wrapper {
+  position: absolute;
+  bottom: 22px;
+  left: 22px;
+  width: 210px;
+  height: 210px;
+}
+
+#minimap-canvas {
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: #0a1428;
+  box-shadow: 0 0 24px rgba(0, 0, 0, 0.8), 0 0 12px rgba(0, 229, 255, 0.25);
+}
+
+.minimap-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 229, 255, 0.65);
+  pointer-events: none;
+}
+
+.minimap-legend {
+  position: absolute;
+  bottom: -20px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 10px;
+  color: #b7c8e8;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.minimap-legend .dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.minimap-legend .dot.atm { background: #00e676; }
+.minimap-legend .dot.gas { background: #ff9100; }
+.minimap-legend .dot.shop { background: #ff4081; }
+
+/* 右下角：載具儀表板 */
+#vehicle-hud {
+  position: absolute;
+  bottom: 26px;
+  right: 24px;
+  width: 230px;
+  background: rgba(10, 14, 26, 0.82);
+  border: 1px solid rgba(255, 46, 147, 0.45);
+  border-radius: 10px;
+  padding: 12px 14px;
+  backdrop-filter: blur(8px);
+}
+
+.veh-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff80ab;
+}
+
+.veh-speed {
+  font-size: 32px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  margin: 4px 0 8px;
+}
+
+.veh-speed small {
+  font-size: 12px;
+  color: #8fa6cc;
+}
+
+.meter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #a9bddf;
+  margin-top: 4px;
+}
+
+.meter-row span {
+  width: 58px;
+}
+
+.meter-bg {
+  flex: 1;
+  height: 6px;
+  background: rgba(255,255,255,0.14);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 100%;
+  transition: width 0.12s;
+}
+
+.meter-fill.fuel { background: linear-gradient(90deg, #ff6d00, #ffd600); }
+.meter-fill.health { background: linear-gradient(90deg, #ff1744, #00e676); }
+
+/* 畫面底部：互動提示與港產警匪片字幕 */
+#bottom-center {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 620px;
+  text-align: center;
+}
+
+#interaction-prompt {
+  background: rgba(0, 229, 255, 0.22);
+  border: 1px solid #00e5ff;
+  color: #fff;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.35);
+}
+
+#subtitle-box {
+  background: rgba(6, 8, 16, 0.86);
+  border-left: 4px solid #ff2e93;
+  border-right: 4px solid #00e5ff;
+  padding: 9px 20px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #fff8dc;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.65);
+}
+
+/* 右側精簡操作說明 */
+#controls-help {
+  position: absolute;
+  top: 175px;
+  right: 22px;
+  background: rgba(8, 12, 24, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 11px;
+  line-height: 1.65;
+  color: #b8c7e0;
+}
+
+#controls-help b {
+  color: #00e5ff;
+}
+
+/* 被捕 / 重傷 全螢幕覆蓋 */
+#status-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 6, 12, 0.78);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  backdrop-filter: blur(5px);
+}
+
+.overlay-title {
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: 4px;
+  color: #ff2a55;
+  text-shadow: 0 0 24px rgba(255, 42, 85, 0.8);
+}
+
+.overlay-desc {
+  margin-top: 12px;
+  font-size: 18px;
+  color: #e0ecff;
+}
